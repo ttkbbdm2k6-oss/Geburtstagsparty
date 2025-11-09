@@ -1,0 +1,245 @@
+<!--
+  Geburtstag-Website Template (einseitig)
+  Datei: geburtstag_template.html
+  Anleitung: Diese Datei im Browser öffnen (doppelklick).
+  Anpassungstipps:
+  - Farben & Schriften: unter :root Variablen anpassen.
+  - Texte: direkt im HTML in den entsprechenden <h1>, <p>, <li> ... ändern.
+  - Bilder: ersetze src in <img> oder nutze die Galerie-Upload-Funktion.
+  - Ort/Map: ersetze den iframe src mit dem Google Maps Embed Link oder einer anderen Karte.
+  - RSVP: das Formular speichert lokal (localStorage). Exportiere CSV über den Button oder setze action="mailto:..." für E‑Mails.
+  - Wenn du Hilfe beim Anpassen möchtest, sag mir was du geändert haben willst.
+-->
+
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Geburtstagseinladung — [Name]</title>
+  <style>
+    :root{
+      --bg: #0f172a; /* dunkler Hintergrund */
+      --card: #0b1220;
+      --accent: #7ee7c7; /* helles Moos-Grün */
+      --accent-2: #8bd3ff; /* sanftes Blau */
+      --muted: #94a3b8;
+      --glass: rgba(255,255,255,0.04);
+      --radius: 14px;
+      --maxw: 980px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:var(--font-sans);background:linear-gradient(180deg,var(--bg),#071026);color:#e6eef6;-webkit-font-smoothing:antialiased}
+    .wrap{max-width:var(--maxw);margin:36px auto;padding:24px}
+    header{display:flex;align-items:center;gap:18px}
+    .logo{width:84px;height:84px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#06202a}
+    h1{margin:0;font-size:28px}
+    p.lead{color:var(--muted);margin-top:6px}
+
+    .grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:22px}
+    @media(min-width:860px){.grid{grid-template-columns:1fr 360px}}
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:var(--radius);box-shadow: 0 6px 24px rgba(2,6,23,0.6);}
+    .hero{display:flex;flex-direction:column;gap:12px}
+    .hero .when{display:inline-block;padding:6px 10px;background:var(--glass);border-radius:999px;color:var(--accent);font-weight:600}
+
+    .details{display:flex;flex-direction:column;gap:12px}
+    .section-title{font-weight:700;margin-bottom:8px}
+    .schedule{list-style:none;padding:0;margin:0}
+    .schedule li{padding:10px;border-radius:10px;background:rgba(255,255,255,0.01);margin-bottom:8px}
+
+    .map{height:220px;border-radius:10px;overflow:hidden}
+
+    .rsvp-form label{display:block;font-size:13px;margin-top:8px}
+    .rsvp-form input,.rsvp-form select,.rsvp-form textarea{width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#032024;font-weight:700;border:none;cursor:pointer}
+    .muted{color:var(--muted);font-size:14px}
+
+    .gallery{display:flex;flex-wrap:wrap;gap:8px}
+    .gallery img{width:calc(33% - 8px);border-radius:8px;object-fit:cover;height:88px}
+    @media(max-width:520px){.gallery img{width:calc(50% - 8px)}}
+
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* kleine helper styles */
+    .small{font-size:13px}
+    .center{display:flex;align-items:center;justify-content:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo" aria-hidden>BF</div>
+      <div>
+        <h1>Geburtstagsfeier von <span id="name-placeholder">[Name]</span></h1>
+        <p class="lead">Komm vorbei — lass uns zusammen feiern! Lade diese Seite gerne hoch oder sende den Link an Gäste.</p>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div class="hero">
+          <span class="when">Samstag, 20. Dezember 2025 • 18:00</span>
+          <h2 style="margin:0">Party & Dinner</h2>
+          <p class="muted">Ort: <strong id="place">Waldhaus am See</strong></p>
+          <p>Beschreibung: Bring gute Laune mit! Es wird Musik, Spiele und kleine Überraschungen geben. Dresscode: Cozy Forest Chic.</p>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+            <button class="btn" onclick="document.getElementById('rsvp-name').focus()">Zusage / Absage</button>
+            <a class="small muted" href="#anfahrt">Anfahrt & Karte →</a>
+          </div>
+        </div>
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)">
+
+        <div class="details">
+          <div>
+            <div class="section-title">Ablauf</div>
+            <ul class="schedule">
+              <li><strong>18:00</strong> — Begrüßung & Sektempfang</li>
+              <li><strong>19:00</strong> — Buffet / Essen</li>
+              <li><strong>21:00</strong> — Spiele & Lagerfeuer</li>
+              <li><strong>23:30</strong> — Mitternachtsüberraschung</li>
+            </ul>
+          </div>
+
+          <div id="anfahrt">
+            <div class="section-title">Ort & Anfahrt</div>
+            <div class="map">
+              <!-- Replace the src with your Google Maps Embed URL -->
+              <iframe id="map-frame" src="https://www.google.com/maps/embed?pb=!1m18!" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+            <p class="muted small" style="margin-top:8px">Parkmöglichkeiten vor Ort. Treffpunkt am Haupteingang.</p>
+          </div>
+
+          <div>
+            <div class="section-title">Wünsche & Geschenke</div>
+            <p class="muted">Keine großen Geschenke — wenn du etwas mitbringen möchtest, freue ich mich über Pflanzen, Bücher oder eine Flasche Wein.</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div>
+          <div class="section-title">Zusage (RSVP)</div>
+          <form class="rsvp-form" id="rsvp-form" onsubmit="return handleRSVP(event)">
+            <label for="rsvp-name">Name</label>
+            <input id="rsvp-name" required placeholder="Dein Name">
+
+            <label for="rsvp-email">E‑Mail (optional)</label>
+            <input id="rsvp-email" type="email" placeholder="name@example.com">
+
+            <label for="rsvp-people">Anzahl Personen</label>
+            <select id="rsvp-people">
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+              <option>4</option>
+            </select>
+
+            <label for="rsvp-msg">Nachricht (z. B. Allergien)</label>
+            <textarea id="rsvp-msg" rows="3" placeholder="z. B. Ich bringe ein Dessert"></textarea>
+
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" type="submit">Zusage speichern</button>
+              <button type="button" class="btn" onclick="exportRSVP()">Export CSV</button>
+            </div>
+          </form>
+
+          <p class="muted small" style="margin-top:10px">Die Antworten werden lokal in deinem Browser gespeichert — ideal für lokale Anpassung ohne Server.</p>
+
+          <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)">
+
+          <div class="section-title">Galerie</div>
+          <div class="gallery" id="gallery">
+            <img src="https://images.unsplash.com/photo-1517816743773-6e0fd518b4a6?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=example" alt="Beispiel 1">
+            <img src="https://images.unsplash.com/photo-1509099836639-18ba1a48d81a?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=example" alt="Beispiel 2">
+            <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=example" alt="Beispiel 3">
+          </div>
+          <div style="margin-top:8px">
+            <input type="file" id="img-upload" accept="image/*" multiple>
+            <div class="small muted">Bilder hochladen, um die Vorschau zu ersetzen (nur lokal).</div>
+          </div>
+
+          <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)">
+
+          <div>
+            <div class="section-title">Playlist</div>
+            <p class="muted small">Du kannst hier einen Link zur Spotify‑/YouTube‑Playlist einfügen.</p>
+            <input id="playlist-link" placeholder="Link zur Playlist" style="margin-top:6px">
+            <div style="margin-top:8px">
+              <button class="btn" onclick="openPlaylist()">Öffnen</button>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+    </main>
+
+    <footer class="card" style="margin-top:22px">
+      <div class="small muted">Erstellt mit ❤️ — passe diese Seite an, wie du willst. Wenn du möchtest, kann ich dir auch helfen, sie in eine statische Hosting‑Seite zu packen (Netlify, GitHub Pages ...).</div>
+    </footer>
+  </div>
+
+  <script>
+    // Einfache RSVP-Verwaltung in localStorage
+    function getRSVPs(){
+      try{ return JSON.parse(localStorage.getItem('rsvps')||'[]') }catch(e){return[]}
+    }
+    function saveRSVP(obj){
+      const arr=getRSVPs();arr.push(obj);localStorage.setItem('rsvps',JSON.stringify(arr));
+    }
+    function handleRSVP(e){
+      e.preventDefault();
+      const name=document.getElementById('rsvp-name').value.trim();
+      const email=document.getElementById('rsvp-email').value.trim();
+      const people=document.getElementById('rsvp-people').value;
+      const msg=document.getElementById('rsvp-msg').value.trim();
+      if(!name){alert('Bitte Name eingeben');return}
+      saveRSVP({name,email,people,msg,ts:new Date().toISOString()});
+      alert('Danke — deine Antwort wurde gespeichert.');
+      document.getElementById('rsvp-form').reset();
+    }
+
+    function exportRSVP(){
+      const arr=getRSVPs();
+      if(!arr.length){alert('Keine Einträge zum Exportieren.');return}
+      const headers=['Name','Email','Personen','Nachricht','Zeitstempel'];
+      const rows=arr.map(a=>[a.name||'',a.email||'',a.people||'',(a.msg||'').replace(/\n/g,' '),a.ts||'']);
+      const csv=[headers.join(';')].concat(rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';'))).join('\n');
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download='rsvps.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    }
+
+    // Galerie Upload Preview
+    document.getElementById('img-upload').addEventListener('change',function(e){
+      const files=Array.from(e.target.files).slice(0,9);
+      const g=document.getElementById('gallery');g.innerHTML='';
+      files.forEach(file=>{
+        const img=document.createElement('img');
+        img.alt=file.name;
+        const reader=new FileReader();reader.onload=(ev)=>{img.src=ev.target.result};reader.readAsDataURL(file);
+        g.appendChild(img);
+      });
+    });
+
+    function openPlaylist(){
+      const v=document.getElementById('playlist-link').value.trim();
+      if(!v){alert('Füge zuerst einen Link zur Playlist ein.');return}
+      window.open(v,'_blank');
+    }
+
+    // kleine Hilfsfunktion: ersetze Platzhalter mit deinem Namen / Ort
+    (function initPlaceholders(){
+      const nameEl=document.getElementById('name-placeholder');
+      const place=document.getElementById('place');
+      // Falls du Query-Parameter anhängst wie ?name=Lisa&place=Haus, dann werden sie verwendet
+      const params=new URLSearchParams(location.search);
+      if(params.get('name')) nameEl.textContent=params.get('name');
+      if(params.get('place')) place.textContent=params.get('place');
+    })();
+  </script>
+</body>
+</html>
